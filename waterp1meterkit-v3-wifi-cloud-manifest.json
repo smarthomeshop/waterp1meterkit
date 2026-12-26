@@ -1,6 +1,6 @@
 {
   "name": "WaterP1MeterKit V3 WiFi Cloud",
-  "version": "1.19",
+  "version": "1.20",
   "home_assistant_domain": "esphome",
   "new_install_skip_erase": false,
   "builds": [
@@ -8,7 +8,7 @@
       "chipFamily": "ESP32",
       "ota": {
         "path": "waterp1meterkit-v3-wifi-cloud/waterp1meterkit-esp32.ota.bin",
-        "md5": "e290310a61074e4b5bbf6bbfeb23451d"
+        "md5": "67c3a77993f4e5ac971f301c1739b365"
       },
       "parts": [
         {

@@ -2,7 +2,7 @@
   "chipFamily": "ESP32",
   "ota": {
     "path": "waterp1meterkit-esp32.ota.bin",
-    "md5": "5c231d7ff1272fff50a525c4ce0d6c4f"
+    "md5": "0b79df5ccfe423b79167a773afb57727"
   },
   "parts": [
     {
