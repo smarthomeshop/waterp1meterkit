@@ -6,7 +6,7 @@ substitutions:
   water_checkpoint_interval: "5min"
   device_name: waterp1meterkit-v4
   friendly_name: WaterP1MeterKit
-  project_version: "1.18"
+  project_version: "1.19"
   hardware_version: "V4"
   # Manifest URLs for OTA firmware updates
   wifi_manifest_url: "https://smarthomeshop.github.io/waterp1meterkit/waterp1meterkit-v4-wifi-manifest.json"
@@ -45,6 +45,16 @@ preferences:
   flash_write_interval: 30min
 
 globals:
+  - id: gas_seen_positive_nl
+    type: bool
+    restore_value: yes
+    initial_value: "false"
+
+  - id: gas_seen_positive_be
+    type: bool
+    restore_value: yes
+    initial_value: "false"
+
   - id: water_total_persistent
     type: float
     restore_value: true
@@ -346,6 +356,19 @@ sensor:
       id: dsmr_extra_device_delivered
       name: "Gas Consumed"
       state_class: total_increasing
+      filters:
+        - lambda: |-
+            if (!std::isfinite(x) || x < 0.0f) return {};
+            if (x == 0.0f && id(gas_seen_positive_nl)) return {};
+            if (x > 0.0f && !id(gas_seen_positive_nl)) {
+              id(gas_seen_positive_nl) = true;
+              // Queue the first positive reading flag and flush it for sudden power loss.
+              gas_seen_positive_nl->update();
+              if (!global_preferences->sync()) {
+                ESP_LOGW("gas", "Failed to save the NL gas zero guard");
+              }
+            }
+            return x;
 
     # Electricity quality sensors
     electricity_failures:
@@ -395,6 +418,19 @@ sensor:
       name: "Gas Consumed Belgium"
       state_class: total_increasing
       disabled_by_default: true
+      filters:
+        - lambda: |-
+            if (!std::isfinite(x) || x < 0.0f) return {};
+            if (x == 0.0f && id(gas_seen_positive_be)) return {};
+            if (x > 0.0f && !id(gas_seen_positive_be)) {
+              id(gas_seen_positive_be) = true;
+              // Queue the first positive reading flag and flush it for sudden power loss.
+              gas_seen_positive_be->update();
+              if (!global_preferences->sync()) {
+                ESP_LOGW("gas", "Failed to save the BE gas zero guard");
+              }
+            }
+            return x;
     water_device_type:
       id: dsmr_water_device_type
       name: "DSMR Water Device Type"

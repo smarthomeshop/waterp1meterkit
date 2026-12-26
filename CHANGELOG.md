@@ -8,6 +8,26 @@ This changelog starts on 2026-04-14. Earlier firmware versions existed before th
 
 - Add customer-facing firmware notes here before merging a PR.
 
+## [WaterP1MeterKit V1 1.20] - 2026-12-26
+
+- Prevent a temporary zero gas reading from causing a false spike in Home Assistant. After a positive reading, the kit ignores zeros on that counter, including after a restart. Dutch and Belgian gas readings are tracked separately.
+- A new counter can still start at zero. After a meter replacement, the first positive reading is accepted even if it is lower. This update does not correct existing consumption history.
+
+## [WaterP1MeterKit V2 1.21] - 2026-12-26
+
+- Prevent a temporary zero gas reading from causing a false spike in Home Assistant. After a positive reading, the kit ignores zeros on that counter, including after a restart. Dutch and Belgian gas readings are tracked separately.
+- A new counter can still start at zero. After a meter replacement, the first positive reading is accepted even if it is lower. This update does not correct existing consumption history.
+
+## [WaterP1MeterKit V3 1.20] - 2026-12-26
+
+- Prevent a temporary zero gas reading from causing a false spike in Home Assistant. After a positive reading, the kit ignores zeros on that counter, including after a restart. Dutch and Belgian gas readings are tracked separately.
+- A new counter can still start at zero. After a meter replacement, the first positive reading is accepted even if it is lower. This update does not correct existing consumption history.
+
+## [WaterP1MeterKit V4 1.19] - 2026-12-26
+
+- Prevent a temporary zero gas reading from causing a false spike in Home Assistant. After a positive reading, the kit ignores zeros on that counter, including after a restart. Dutch and Belgian gas readings are tracked separately.
+- A new counter can still start at zero. After a meter replacement, the first positive reading is accepted even if it is lower. This update does not correct existing consumption history.
+
 ## [WaterP1MeterKit V1 1.19] - 2026-11-02
 
 
