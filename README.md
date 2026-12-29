@@ -50,13 +50,20 @@ We publish customer-facing WiFi and Ethernet firmware for each hardware revision
 
 ## WiFi Setup Hotspot
 
-When WiFi setup is needed, all hardware versions use the same fallback hotspot:
+On WaterP1MeterKit V1 from 1.21, V2 from 1.22 and V3 from 1.21, the WiFi firmware offers a
+five-minute setup window when the device has no saved WiFi network. This includes first use and a factory reset.
+Use Improv over Bluetooth or USB. You can also use the temporary open `waterp1meterkit` setup network
+in a trusted location. Stay close to your device and complete setup immediately.
+The setup network closes when WiFi connects or the five minutes expire. If setup timed out before you saved a network,
+power-cycle the device to try again. A router outage will not reopen the setup network after WiFi is configured.
+To change a saved network without a factory reset, use Improv Serial over USB.
+
+The firmware selector now starts on the installed variant. Select another variant explicitly to switch.
+
+V4 and earlier firmware releases retain their previous setup instructions. For those releases only:
 
 - Network name (SSID): `waterp1meterkit`
 - Password: `waterp1meterkit`
-
-These setup credentials are independent of the ESPHome device name, hardware
-version and MAC suffix. The legacy WiFi configuration uses the same credentials.
 
 ## V4 Ethernet Updates
 
@@ -129,7 +136,7 @@ The device batches writes to reduce flash wear while keeping the reading reliabl
 
 1. Connect power with USB-C, or use PoE on V2 and V3 where applicable.
 2. Devices ship pre-flashed with WiFi firmware by default.
-3. Complete onboarding through captive portal in the WiFi build.
+3. Follow the [WiFi setup instructions](#wifi-setup-hotspot) for your version.
 4. Switch to Ethernet firmware later from Home Assistant if needed.
 
 Quick start guide: https://smarthomeshop.io/quick-start-waterp1meterkit

@@ -4,6 +4,7 @@
 
 substitutions:
   default_network: "Ethernet + SmartHomeShop App (cloud)"
+  firmware_manifest_url: "https://smarthomeshop.github.io/waterp1meterkit/waterp1meterkit-v2-ethernet-cloud-manifest.json"
 
 packages:
   base: !include base.yaml

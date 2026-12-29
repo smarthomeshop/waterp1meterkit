@@ -4,6 +4,7 @@
 
 substitutions:
   default_network: "Ethernet (local)"
+  firmware_manifest_url: "https://smarthomeshop.github.io/waterp1meterkit/waterp1meterkit-v1-ethernet-manifest.json"
 
 packages:
   base: !include base.yaml

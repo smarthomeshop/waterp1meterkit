@@ -2,19 +2,29 @@
 # WiFi mixin for WaterP1MeterKit V1 variants
 # Provides WiFi connectivity, captive portal, and improv provisioning
 
+# Limit setup to five minutes on an unconfigured unit. A successful connection
+# shuts down the setup portal. USB provisioning remains available for recovery.
+provisioning:
+  id: initial_setup
+  timeout: 5min
+
 wifi:
   fast_connect: true
 
-  # Keep setup credentials stable across hardware versions and custom node names.
+  # Keep the setup network name independent of the node name.
   ap:
     ssid: "waterp1meterkit"
-    password: "waterp1meterkit"
+    # Do not open an unsecured fallback network if saved Wi-Fi is down.
+    ap_timeout: 0s
 
 captive_portal:
 
 # Improv BLE (for WiFi provisioning via Bluetooth)
 # After successful WiFi setup, opens the welcome page automatically
-esp32_improv:
+improv_ble:
+  # First setup starts BLE immediately. A station outage must never start it.
+  # The elapsed millisecond counter cannot exceed UINT32_MAX.
+  wifi_timeout: 4294967295ms
   authorizer: none
   next_url: "https://api.smarthomeshop.io/setup/welcome?device={{device_name}}&ip={{ip_address}}&cloud=${cloud_enabled}&hw=${hardware_version}"
 

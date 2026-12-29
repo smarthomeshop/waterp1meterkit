@@ -18,6 +18,7 @@ substitutions:
   setup_firmware_options: "WiFi (local)|Ethernet (local)|WiFi + SmartHomeShop App (cloud)|Ethernet + SmartHomeShop App (cloud)"
   setup_default_firmware_option: ${default_network}
   default_network: "WiFi + SmartHomeShop App (cloud)"
+  firmware_manifest_url: "https://smarthomeshop.github.io/waterp1meterkit/waterp1meterkit-v2-wifi-cloud-manifest.json"
 
 packages:
   base: !include base.yaml

@@ -8,6 +8,21 @@ This changelog starts on 2026-04-14. Earlier firmware versions existed before th
 
 - Add customer-facing firmware notes here before merging a PR.
 
+## [WaterP1MeterKit V1 1.21] - 2026-12-29
+
+- Set up a new or factory-reset device over Bluetooth, USB or the temporary open Wi-Fi network. The setup network closes after five minutes or when Wi-Fi connects. Use it only in a trusted location. A Wi-Fi outage no longer opens a hotspot on a configured device.
+- The firmware selector starts on the installed variant, so a saved selection cannot redirect updates after a restart.
+
+## [WaterP1MeterKit V2 1.22] - 2026-12-29
+
+- Set up a new or factory-reset device over Bluetooth, USB or the temporary open Wi-Fi network. The setup network closes after five minutes or when Wi-Fi connects. Use it only in a trusted location. A Wi-Fi outage no longer opens a hotspot on a configured device.
+- The firmware selector starts on the installed variant, so a saved selection cannot redirect updates after a restart.
+
+## [WaterP1MeterKit V3 1.21] - 2026-12-29
+
+- Set up a new or factory-reset device over Bluetooth, USB or the temporary open Wi-Fi network. The setup network closes after five minutes or when Wi-Fi connects. Use it only in a trusted location. A Wi-Fi outage no longer opens a hotspot on a configured device.
+- The firmware selector starts on the installed variant, so a saved selection cannot redirect updates after a restart.
+
 ## [WaterP1MeterKit V1 1.20] - 2026-12-26
 
 - Prevent a temporary zero gas reading from causing a false spike in Home Assistant. After a positive reading, the kit ignores zeros on that counter, including after a restart. Dutch and Belgian gas readings are tracked separately.
