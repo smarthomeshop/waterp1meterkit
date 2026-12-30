@@ -1,0 +1,159 @@
+# Optional SmartEVSE package for WaterP1MeterKit.
+#
+# Sends the mains current of each phase straight to a SmartEVSE v3 charger, over
+# the local network and without Home Assistant or MQTT: every second, or every
+# 5 s while the SmartEVSE reports that no car is connected. The P1 sensors in
+# Home Assistant update every 5 s in both cases.
+#
+# Include this package after the normal WaterP1MeterKit package and define:
+#   smartevse_host: "192.168.1.20"
+#
+# On the SmartEVSE, set the mains meter (MAINS MET) to API.
+# The smart meter must report voltage and power per phase (DSMR 5 does).
+# Needs ESPHome 2026.11 or newer. Not for the V4 Thread firmware.
+
+esphome:
+  on_boot:
+    - then:
+        # The timestamp is published after all numeric values of a telegram, so
+        # they are complete here. A callback leaves the base sensor unchanged.
+        - lambda: |-
+            id(dsmr_timestamp).add_on_state_callback([](auto &&...) { id(smartevse_send).execute(); });
+
+globals:
+  - id: smartevse_failures
+    type: int
+    initial_value: "0"
+
+  # True only after the SmartEVSE said so. Unknown counts as a car: send every second.
+  - id: smartevse_no_car
+    type: bool
+    initial_value: "false"
+
+# After plugging in it can take up to 10 minutes to go from 5 s to 1 s. Data
+# every 5 s is still well within the 11 s after which the SmartEVSE stops.
+interval:
+  - interval: 10min
+    startup_delay: 30s
+    then:
+      - script.execute: smartevse_check_car
+
+switch:
+  # Off: no currents are sent. In Smart and Solar mode the SmartEVSE then stops
+  # charging after about 11 seconds.
+  - platform: template
+    id: smartevse_feed
+    name: "SmartEVSE Feed"
+    icon: "mdi:ev-station"
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+
+script:
+  - id: smartevse_check_car
+    mode: single
+    then:
+      - if:
+          condition:
+            switch.is_on: smartevse_feed
+          then:
+            - http_request.get:
+                timeout: 1s
+                url: "http://${smartevse_host}/settings"
+                capture_response: true
+                max_response_buffer_size: 4kB
+                on_response:
+                  then:
+                    - lambda: |-
+                        id(smartevse_no_car) = response->status_code == 200 &&
+                                               body.find("\"car_connected\":false") != std::string::npos;
+                    - script.execute: smartevse_apply_rate
+                on_error:
+                  then:
+                    - lambda: "id(smartevse_no_car) = false;"
+                    - script.execute: smartevse_apply_rate
+
+  - id: smartevse_apply_rate
+    then:
+      - if:
+          condition:
+            lambda: "return !id(smartevse_no_car);"
+          then:
+            - script.stop: smartevse_p1_pause
+            - lambda: "id(dsmr_instance).enable_loop();"
+
+  # No car: stop reading the meter for a while, because request_interval cannot
+  # change at runtime. Only started after an accepted send, so after a failed
+  # send or a damaged telegram the next one comes after 1 s: two periods of 5 s
+  # would be too close to the 11 s limit of the SmartEVSE.
+  - id: smartevse_p1_pause
+    mode: restart
+    then:
+      - lambda: "id(dsmr_instance).disable_loop();"
+      - delay: 4800ms
+      - lambda: "id(dsmr_instance).enable_loop();"
+
+  # Only sends values from the telegram just received and never repeats old
+  # ones: the SmartEVSE has to notice when the meter data stops.
+  - id: smartevse_send
+    mode: single
+    then:
+      - if:
+          condition:
+            and:
+              - switch.is_on: smartevse_feed
+              - not:
+                  script.is_running: smartevse_pause
+              - lambda: |-
+                  // L2 and L3 have no value on a single-phase meter. A phase
+                  // that does report must have a plausible voltage.
+                  auto valid = [](float volt) { return std::isnan(volt) || volt > 100.0f; };
+                  return id(dsmr_phase_voltage_l1).get_raw_state() > 100.0f &&
+                         valid(id(dsmr_phase_voltage_l2).get_raw_state()) &&
+                         valid(id(dsmr_phase_voltage_l3).get_raw_state());
+          then:
+            - http_request.post:
+                # For this request only: updates and cloud keep their own timeout.
+                timeout: 1s
+                url: !lambda |-
+                  // Tenths of an ampere, negative when exporting. Calculated from
+                  // power and voltage, because the meter reports its currents in
+                  // whole amperes and without a sign.
+                  auto deciamps = [](sensor::Sensor *in, sensor::Sensor *out, sensor::Sensor *volt) -> int {
+                    const float amps = (in->get_raw_state() - out->get_raw_state()) * 1000.0f / volt->get_raw_state();
+                    return std::isfinite(amps) ? lroundf(amps * 10.0f) : 0;
+                  };
+                  char url[128];
+                  snprintf(url, sizeof(url), "http://%s/currents?L1=%d&L2=%d&L3=%d", "${smartevse_host}",
+                           deciamps(id(dsmr_phase_currently_delivered_l1), id(dsmr_phase_currently_returned_l1), id(dsmr_phase_voltage_l1)),
+                           deciamps(id(dsmr_phase_currently_delivered_l2), id(dsmr_phase_currently_returned_l2), id(dsmr_phase_voltage_l2)),
+                           deciamps(id(dsmr_phase_currently_delivered_l3), id(dsmr_phase_currently_returned_l3), id(dsmr_phase_voltage_l3)));
+                  return std::string(url);
+                on_response:
+                  then:
+                    - lambda: |-
+                        // The SmartEVSE accepts four web connections. Above that it
+                        // refuses quickly, so try again with the next telegram.
+                        // Only a slow failure means that it is unreachable.
+                        if (response->status_code == 200) {
+                          id(smartevse_failures) = 0;
+                          if (id(smartevse_no_car)) id(smartevse_p1_pause).execute();
+                        } else if (response->status_code > 0 || response->duration_ms < 500) {
+                          ESP_LOGW("smartevse", "Currents not accepted, status %d", response->status_code);
+                          id(smartevse_failures) = 0;
+                        } else {
+                          id(smartevse_pause).execute();
+                        }
+                on_error:
+                  then:
+                    - script.execute: smartevse_pause
+
+  # Nothing is sent while this runs. An attempt can block the kit until the
+  # timeout, so wait much longer when the SmartEVSE stays unreachable.
+  - id: smartevse_pause
+    mode: restart
+    then:
+      - lambda: |-
+          id(smartevse_failures)++;
+          ESP_LOGW("smartevse", "SmartEVSE unreachable (%d in a row)", id(smartevse_failures));
+      - delay: !lambda "return id(smartevse_failures) < 3 ? 3000 : 30000;"
