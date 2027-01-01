@@ -8,6 +8,12 @@ This changelog starts on 2026-04-14. Earlier firmware versions existed before th
 
 - Add customer-facing firmware notes here before merging a PR.
 
+## [WaterP1MeterKit V4 1.20] - 2027-01-01
+
+- Includes the USB self-test in both the web installer and OTA firmware. The SmartHomeShop installer requests one test after flashing. You can run it again over USB without reinstalling. Normal restarts and OTA updates do not start a test.
+- Checks for fresh temperature and humidity readings. Checks for a new P1 telegram, a water meter pulse and a change on the expansion input. An input without activity is marked as skipped. Real water pulses still count towards your total.
+- Reduces Wi-Fi firmware size to fit the smaller OTA partitions used by early V4 installations.
+
 ## [WaterP1MeterKit V1 1.21] - 2026-12-29
 
 - Set up a new or factory-reset device over Bluetooth, USB or the temporary open Wi-Fi network. The setup network closes after five minutes or when Wi-Fi connects. Use it only in a trusted location. A Wi-Fi outage no longer opens a hotspot on a configured device.

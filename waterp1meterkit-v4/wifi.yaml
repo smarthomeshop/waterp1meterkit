@@ -2,6 +2,16 @@
 # WiFi mixin for WaterP1MeterKit V4 variants
 # Provides WiFi connectivity, captive portal, and improv provisioning
 
+# Reduce the image size for the 1,835,008-byte OTA slots in V4 1.6 and 1.7.
+# Keep assertions enabled without verbose assertion output.
+logger:
+  level: INFO
+
+esp32:
+  framework:
+    advanced:
+      assertion_level: SILENT
+
 wifi:
   fast_connect: true
 

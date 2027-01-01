@@ -2,10 +2,12 @@
 # Includes local Home Assistant support plus SmartHomeShop cloud sync over HTTP POST.
 
 substitutions:
+  shs_selftest_profile: waterp1meterkit-v4-ethernet-cloud
   default_network: "Ethernet + SmartHomeShop App (cloud)"
   firmware_manifest_url: "https://smarthomeshop.github.io/waterp1meterkit/waterp1meterkit-v4-ethernet-cloud-manifest.json"
 
 packages:
+  usb_selftest: !include ../packages/usb-selftest.yaml
   base: !include base.yaml
   eth: !include eth.yaml
   cloud: !include cloud.yaml
@@ -13,3 +15,18 @@ packages:
 dashboard_import:
   package_import_url: github://smarthomeshop/waterp1meterkit/waterp1meterkit-v4/waterp1meterkit-ethernet-cloud.yaml@main
   import_full_config: false
+
+sensor:
+  - id: !extend hdc1080_sensor
+    temperature:
+      on_value:
+        then:
+          - lambda: |-
+              if (id(shs_run_selftest).is_running())
+                id(shs_test_temperature_fresh) = std::isfinite(x);
+    humidity:
+      on_value:
+        then:
+          - lambda: |-
+              if (id(shs_run_selftest).is_running())
+                id(shs_test_humidity_fresh) = std::isfinite(x);

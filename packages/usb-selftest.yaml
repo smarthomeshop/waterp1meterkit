@@ -1,0 +1,119 @@
+# Shared, request-only hardware test for website USB installation.
+external_components:
+  - source:
+      type: local
+      path: ../components
+    components: [shs_selftest]
+
+logger:
+  tx_buffer_size: 768
+
+shs_selftest:
+  id: selftest_console
+  on_request:
+    - script.execute: shs_run_selftest
+
+globals:
+  - id: shs_test_temperature_fresh
+    type: bool
+    restore_value: no
+    initial_value: "false"
+  - id: shs_test_humidity_fresh
+    type: bool
+    restore_value: no
+    initial_value: "false"
+  - id: shs_test_failed
+    type: bool
+    restore_value: no
+    initial_value: "false"
+  - id: shs_test_p1_input
+    type: bool
+    restore_value: no
+    initial_value: "false"
+  - id: shs_test_water_pulse
+    type: bool
+    restore_value: no
+    initial_value: "false"
+  - id: shs_test_expansion_input
+    type: bool
+    restore_value: no
+    initial_value: "false"
+
+  - id: shs_test_raw_pulse_prior
+    type: float
+    restore_value: no
+    initial_value: "NAN"
+
+script:
+  - id: shs_run_selftest
+    mode: single
+    then:
+      - lambda: |-
+          id(shs_test_temperature_fresh) = false;
+          id(shs_test_humidity_fresh) = false;
+          id(shs_test_failed) = false;
+          id(shs_test_expansion_input) = false;
+          id(shs_test_raw_pulse_prior) = id(sensor_pulse_meter_total).get_raw_state();
+          static bool observers_registered = false;
+          if (!observers_registered) {
+            observers_registered = true;
+            id(dsmr_identification).add_on_state_callback([](const std::string &value) {
+              if (id(shs_run_selftest).is_running() && !value.empty())
+                id(shs_test_p1_input) = true;
+            });
+            id(sensor_pulse_meter_total).add_on_raw_state_callback([](float value) {
+              const float prior = id(shs_test_raw_pulse_prior);
+              if (id(shs_run_selftest).is_running() && std::isfinite(prior) &&
+                  std::isfinite(value) && value > prior)
+                id(shs_test_water_pulse) = true;
+              id(shs_test_raw_pulse_prior) = value;
+            });
+            id(water_leak_sensor).add_on_state_callback([](bool) {
+              if (id(shs_run_selftest).is_running())
+                id(shs_test_expansion_input) = true;
+            });
+          }
+          id(shs_test_water_pulse) = false;
+          id(shs_test_p1_input) = false;
+          ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"begin\",\"profile\":\"${shs_selftest_profile}\",\"timeout\":15,\"tests\":[{\"id\":\"firmware\",\"label\":\"Firmware startup\"},{\"id\":\"temperature\",\"label\":\"HDC1080 temperature sensor\"},{\"id\":\"humidity\",\"label\":\"HDC1080 humidity sensor\"},{\"id\":\"p1_input\",\"label\":\"P1 meter input\"},{\"id\":\"water_pulse\",\"label\":\"Water pulse input\"}%s]}",
+                   true ? R"json(,{"id":"expansion_input","label":"Expansion input"})json" : "");
+          ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"firmware\",\"status\":\"pass\",\"detail\":\"WaterP1MeterKit firmware started\"}");
+      - component.update: hdc1080_sensor
+      - wait_until:
+          condition:
+            lambda: |-
+              return id(shs_test_temperature_fresh) &&
+                     id(shs_test_humidity_fresh);
+          timeout: 8s
+      - if:
+          condition:
+            lambda: return id(shs_test_temperature_fresh);
+          then:
+            - lambda: |-
+                ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"temperature\",\"status\":\"pass\",\"detail\":\"Fresh measurement\"}");
+          else:
+            - lambda: |-
+                id(shs_test_failed) = true;
+                ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"temperature\",\"status\":\"fail\",\"detail\":\"No temperature measurement\"}");
+      - if:
+          condition:
+            lambda: return id(shs_test_humidity_fresh);
+          then:
+            - lambda: |-
+                ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"humidity\",\"status\":\"pass\",\"detail\":\"Fresh measurement\"}");
+          else:
+            - lambda: |-
+                id(shs_test_failed) = true;
+                ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"humidity\",\"status\":\"fail\",\"detail\":\"No humidity measurement\"}");
+      - delay: 4s
+      - lambda: |-
+          ESP_LOGI("shs_test", R"json(SHS_TEST/1 {"type":"test","id":"p1_input","status":"%s","detail":"%s"})json",
+                   id(shs_test_p1_input) ? "pass" : "skip",
+                   id(shs_test_p1_input) ? "Accepted telegram observed" : "No external activity observed");
+          ESP_LOGI("shs_test", R"json(SHS_TEST/1 {"type":"test","id":"water_pulse","status":"%s","detail":"%s"})json",
+                   id(shs_test_water_pulse) ? "pass" : "skip",
+                   id(shs_test_water_pulse) ? "New pulse observed" : "No external activity observed");
+          ESP_LOGI("shs_test", R"json(SHS_TEST/1 {"type":"test","id":"expansion_input","status":"%s","detail":"%s"})json",
+                   id(shs_test_expansion_input) ? "pass" : "skip",
+                   id(shs_test_expansion_input) ? "Input transition observed" : "No external activity observed");
+          ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"result\",\"status\":\"%s\"}", !id(shs_test_failed) ? "pass" : "fail");
