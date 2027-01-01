@@ -167,6 +167,25 @@ dsmr_reader_api_key: "your_dsmr_reader_api_token"
 
 Use the matching `waterp1meterkit-v1`, `waterp1meterkit-v2`, `waterp1meterkit-v3`, or `waterp1meterkit-v4` package for your hardware and choose WiFi or Ethernet as needed. The DSMR Reader token is compiled into the ESPHome firmware, so keep custom YAML and secrets private.
 
+## Optional SmartEVSE Feed
+
+The kit can act as the mains meter of a [SmartEVSE v3](https://github.com/SmartEVSE/SmartEVSE-3) charger. It sends the current of each phase to the charger every second, or every 5 seconds while no car is connected, over the local network, so load balancing and solar charging keep working without Home Assistant, MQTT or internet. Adopt the device in ESPHome and add the optional package in `packages/smartevse.yaml`.
+
+```yaml
+substitutions:
+  smartevse_host: "192.168.1.20"
+
+packages:
+  smarthomeshop.waterp1meterkit:
+    github://smarthomeshop/waterp1meterkit/waterp1meterkit-v2/waterp1meterkit-ethernet.yaml@main
+  smarthomeshop.smartevse:
+    github://smarthomeshop/waterp1meterkit/packages/smartevse.yaml@main
+```
+
+Use the package that matches your hardware, WiFi or Ethernet; the V4 Thread firmware is not supported. The package needs ESPHome 2026.11 or newer. Then set `MAINS MET` to `API` in the SmartEVSE menu, and give the charger a fixed IP address. The smart meter must report voltage and power per phase, as DSMR 5 meters do.
+
+The `SmartEVSE Feed` switch in Home Assistant turns the feed off. If the data stops, the SmartEVSE stops charging in Smart and Solar mode after about 11 seconds, so do not update the kit while the car is charging.
+
 ## Version History
 
 - Customer-facing release notes: [CHANGELOG.md](CHANGELOG.md)
@@ -193,7 +212,8 @@ waterp1meterkit/
 │   ├── waterp1meterkit-wifi.yaml
 │   └── waterp1meterkit-ethernet.yaml
 ├── packages/               # Optional add-on packages
-│   └── dsmr-reader.yaml
+│   ├── dsmr-reader.yaml
+│   └── smartevse.yaml
 ├── .github/workflows/      # Build and release automation
 ├── CHANGELOG.md            # Customer-facing firmware notes
 └── images/

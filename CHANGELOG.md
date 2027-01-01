@@ -7,6 +7,8 @@ This changelog starts on 2026-04-14. Earlier firmware versions existed before th
 ## [Unreleased]
 
 - Add customer-facing firmware notes here before merging a PR.
+- The smart meter is read once per second and Home Assistant gets its values every 5 seconds. Before, the same data could be read and sent several times per second. Set `p1_ha_interval` in ESPHome for another rate. Thread firmware still reads every 5 seconds.
+- Optional ESPHome package `packages/smartevse.yaml`: send the mains currents directly to a SmartEVSE charger, without Home Assistant or MQTT.
 
 ## [WaterP1MeterKit V4 1.20] - 2027-01-01
 

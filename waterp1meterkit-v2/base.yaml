@@ -23,6 +23,8 @@ substitutions:
   # DSMR water meter MBus ID for Belgian digital water meters (usually 2)
   # Only used when the utility meter exposes a water meter through DSMR/P1
   water_mbus_id: "2"
+  # P1 sensors to Home Assistant: just under 5 s, so every fifth telegram passes
+  p1_ha_interval: 4500ms
 
 packages:
   water_persistence: !include ../packages/water-persistence.yaml
@@ -254,6 +256,9 @@ dsmr:
   id: dsmr_instance
   max_telegram_length: 4096
   request_pin: GPIO12
+  # The meter answers every request at once: without an interval the kit reads
+  # the same data several times per second.
+  request_interval: 1s
   gas_mbus_id: ${gas_mbus_id}
   water_mbus_id: ${water_mbus_id}
 
@@ -276,74 +281,111 @@ sensor:
     energy_delivered_tariff1:
       id: dsmr_electricity_delivered_1
       name: "Energy Consumed Tariff 1"
+      filters:
+        - throttle: ${p1_ha_interval}
       state_class: total_increasing
     energy_returned_tariff1:
       id: dsmr_electricity_returned_1
       name: "Energy Produced Tariff 1"
+      filters:
+        - throttle: ${p1_ha_interval}
       state_class: total_increasing
     energy_delivered_tariff2:
       id: dsmr_electricity_delivered_2
       name: "Energy Consumed Tariff 2"
+      filters:
+        - throttle: ${p1_ha_interval}
       state_class: total_increasing
     energy_returned_tariff2:
       id: dsmr_electricity_returned_2
       name: "Energy Produced Tariff 2"
+      filters:
+        - throttle: ${p1_ha_interval}
       state_class: total_increasing
     power_delivered:
       accuracy_decimals: 3
       id: dsmr_electricity_currently_delivered
       name: "Power Consumed"
+      filters:
+        - throttle: ${p1_ha_interval}
     power_returned:
       accuracy_decimals: 3
       id: dsmr_electricity_currently_returned
       name: "Power Produced"
+      filters:
+        - throttle: ${p1_ha_interval}
     voltage_l1:
       id: dsmr_phase_voltage_l1
       name: "Voltage Phase 1"
+      filters:
+        - throttle: ${p1_ha_interval}
     voltage_l2:
       id: dsmr_phase_voltage_l2
       name: "Voltage Phase 2"
+      filters:
+        - throttle: ${p1_ha_interval}
     voltage_l3:
       id: dsmr_phase_voltage_l3
       name: "Voltage Phase 3"
+      filters:
+        - throttle: ${p1_ha_interval}
     current_l1:
       id: dsmr_phase_power_current_l1
       name: "Current Phase 1"
+      filters:
+        - throttle: ${p1_ha_interval}
     current_l2:
       id: dsmr_phase_power_current_l2
       name: "Current Phase 2"
+      filters:
+        - throttle: ${p1_ha_interval}
     current_l3:
       id: dsmr_phase_power_current_l3
       name: "Current Phase 3"
+      filters:
+        - throttle: ${p1_ha_interval}
     power_delivered_l1:
       accuracy_decimals: 3
       id: dsmr_phase_currently_delivered_l1
       name: "Power Consumed Phase 1"
+      filters:
+        - throttle: ${p1_ha_interval}
     power_delivered_l2:
       accuracy_decimals: 3
       id: dsmr_phase_currently_delivered_l2
       name: "Power Consumed Phase 2"
+      filters:
+        - throttle: ${p1_ha_interval}
     power_delivered_l3:
       accuracy_decimals: 3
       id: dsmr_phase_currently_delivered_l3
       name: "Power Consumed Phase 3"
+      filters:
+        - throttle: ${p1_ha_interval}
     power_returned_l1:
       accuracy_decimals: 3
       id: dsmr_phase_currently_returned_l1
       name: "Power Produced Phase 1"
+      filters:
+        - throttle: ${p1_ha_interval}
     power_returned_l2:
       accuracy_decimals: 3
       id: dsmr_phase_currently_returned_l2
       name: "Power Produced Phase 2"
+      filters:
+        - throttle: ${p1_ha_interval}
     power_returned_l3:
       accuracy_decimals: 3
       id: dsmr_phase_currently_returned_l3
       name: "Power Produced Phase 3"
+      filters:
+        - throttle: ${p1_ha_interval}
     gas_delivered:
       id: dsmr_extra_device_delivered
       name: "Gas Consumed"
       state_class: total_increasing
       filters:
+        - throttle: ${p1_ha_interval}
         - lambda: |-
             if (!std::isfinite(x) || x < 0.0f) return {};
             if (x == 0.0f && id(gas_seen_positive_nl)) return {};
@@ -361,44 +403,64 @@ sensor:
     electricity_failures:
       id: dsmr_electricity_failures
       name: "Electricity Failures"
+      filters:
+        - throttle: ${p1_ha_interval}
       icon: "mdi:flash-alert"
     electricity_long_failures:
       id: dsmr_electricity_long_failures
       name: "Electricity Long Failures"
+      filters:
+        - throttle: ${p1_ha_interval}
       icon: "mdi:flash-alert-outline"
     electricity_sags_l1:
       id: dsmr_electricity_sags_l1
       name: "Voltage Sags Phase 1"
+      filters:
+        - throttle: ${p1_ha_interval}
       icon: "mdi:sine-wave"
     electricity_sags_l2:
       id: dsmr_electricity_sags_l2
       name: "Voltage Sags Phase 2"
+      filters:
+        - throttle: ${p1_ha_interval}
       icon: "mdi:sine-wave"
     electricity_sags_l3:
       id: dsmr_electricity_sags_l3
       name: "Voltage Sags Phase 3"
+      filters:
+        - throttle: ${p1_ha_interval}
       icon: "mdi:sine-wave"
     electricity_swells_l1:
       id: dsmr_electricity_swells_l1
       name: "Voltage Swells Phase 1"
+      filters:
+        - throttle: ${p1_ha_interval}
       icon: "mdi:sine-wave"
     electricity_swells_l2:
       id: dsmr_electricity_swells_l2
       name: "Voltage Swells Phase 2"
+      filters:
+        - throttle: ${p1_ha_interval}
       icon: "mdi:sine-wave"
     electricity_swells_l3:
       id: dsmr_electricity_swells_l3
       name: "Voltage Swells Phase 3"
+      filters:
+        - throttle: ${p1_ha_interval}
       icon: "mdi:sine-wave"
 
     # Belgium and MBus specific sensors (disabled by default, enable in HA if needed)
     gas_device_type:
       id: dsmr_gas_device_type
       name: "DSMR Gas Device Type"
+      filters:
+        - throttle: ${p1_ha_interval}
       disabled_by_default: true
     gas_valve_position:
       id: dsmr_gas_valve_position
       name: "DSMR Gas Valve Position"
+      filters:
+        - throttle: ${p1_ha_interval}
       disabled_by_default: true
     gas_delivered_be:
       id: dsmr_gas_delivered_be
@@ -406,6 +468,7 @@ sensor:
       state_class: total_increasing
       disabled_by_default: true
       filters:
+        - throttle: ${p1_ha_interval}
         - lambda: |-
             if (!std::isfinite(x) || x < 0.0f) return {};
             if (x == 0.0f && id(gas_seen_positive_be)) return {};
@@ -421,14 +484,20 @@ sensor:
     water_device_type:
       id: dsmr_water_device_type
       name: "DSMR Water Device Type"
+      filters:
+        - throttle: ${p1_ha_interval}
       disabled_by_default: true
     water_valve_position:
       id: dsmr_water_valve_position
       name: "DSMR Water Valve Position"
+      filters:
+        - throttle: ${p1_ha_interval}
       disabled_by_default: true
     water_delivered:
       id: dsmr_water_delivered
       name: "DSMR Water Consumed"
+      filters:
+        - throttle: ${p1_ha_interval}
       device_class: water
       state_class: total_increasing
       unit_of_measurement: "m³"
@@ -438,25 +507,35 @@ sensor:
     active_energy_import_current_average_demand:
       id: dsmr_active_energy_import_current_average_demand
       name: "Current Average Demand"
+      filters:
+        - throttle: ${p1_ha_interval}
       disabled_by_default: true
     active_energy_import_maximum_demand_running_month:
       id: dsmr_active_energy_import_maximum_demand_running_month
       name: "Maximum Demand Current Month"
+      filters:
+        - throttle: ${p1_ha_interval}
       disabled_by_default: true
     active_energy_import_maximum_demand_last_13_months:
       id: dsmr_active_energy_import_maximum_demand_last_13_months
       name: "Maximum Demand Last 13 Months"
+      filters:
+        - throttle: ${p1_ha_interval}
       disabled_by_default: true
 
     # Luxembourg specific sensors (disabled by default, enable in HA if needed)
     energy_delivered_lux:
       id: dsmr_energy_delivered_lux
       name: "Energy Consumed Luxembourg"
+      filters:
+        - throttle: ${p1_ha_interval}
       state_class: total_increasing
       disabled_by_default: true
     energy_returned_lux:
       id: dsmr_energy_returned_lux
       name: "Energy Produced Luxembourg"
+      filters:
+        - throttle: ${p1_ha_interval}
       state_class: total_increasing
       disabled_by_default: true
 
