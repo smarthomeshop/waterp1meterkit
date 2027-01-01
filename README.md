@@ -254,7 +254,7 @@ lambdas using a local C++ compiler; no connected meter is required.
 
 ## Local firmware checks
 
-With Python 3 and Docker Desktop running, use the pinned ESPHome 2026.7.3
+With Python 3 and Docker Desktop running, use the pinned ESPHome 2026.12.3
 container. This also builds ESP8266 firmware on Apple Silicon without installing
 Rosetta. No local ESPHome installation or secrets file is needed.
 

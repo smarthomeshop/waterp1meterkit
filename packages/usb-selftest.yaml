@@ -1,3 +1,6 @@
+esphome:
+  min_version: 2026.12.3
+
 # Shared, request-only hardware test for website USB installation.
 external_components:
   - source:
@@ -43,12 +46,17 @@ globals:
     type: float
     restore_value: no
     initial_value: "NAN"
+  - id: shs_test_started_at
+    type: uint32_t
+    restore_value: no
+    initial_value: "0"
 
 script:
   - id: shs_run_selftest
     mode: single
     then:
       - lambda: |-
+          id(shs_test_started_at) = millis();
           id(shs_test_temperature_fresh) = false;
           id(shs_test_humidity_fresh) = false;
           id(shs_test_failed) = false;
@@ -66,16 +74,18 @@ script:
               if (id(shs_run_selftest).is_running() && std::isfinite(prior) &&
                   std::isfinite(value) && value > prior)
                 id(shs_test_water_pulse) = true;
-              id(shs_test_raw_pulse_prior) = value;
+              if (std::isfinite(value))
+                id(shs_test_raw_pulse_prior) = value;
             });
-            id(water_leak_sensor).add_on_state_callback([](bool) {
-              if (id(shs_run_selftest).is_running())
+            id(water_leak_sensor).add_full_state_callback([](auto previous, auto current) {
+              if (id(shs_run_selftest).is_running() && previous.has_value() &&
+                  current.has_value() && *previous != *current)
                 id(shs_test_expansion_input) = true;
             });
           }
           id(shs_test_water_pulse) = false;
           id(shs_test_p1_input) = false;
-          ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"begin\",\"profile\":\"${shs_selftest_profile}\",\"timeout\":15,\"tests\":[{\"id\":\"firmware\",\"label\":\"Firmware startup\"},{\"id\":\"temperature\",\"label\":\"HDC1080 temperature sensor\"},{\"id\":\"humidity\",\"label\":\"HDC1080 humidity sensor\"},{\"id\":\"p1_input\",\"label\":\"P1 meter input\"},{\"id\":\"water_pulse\",\"label\":\"Water pulse input\"}%s]}",
+          ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"begin\",\"profile\":\"${shs_selftest_profile}\",\"timeout\":25,\"tests\":[{\"id\":\"firmware\",\"label\":\"Firmware startup\"},{\"id\":\"temperature\",\"label\":\"HDC1080 temperature sensor\"},{\"id\":\"humidity\",\"label\":\"HDC1080 humidity sensor\"},{\"id\":\"p1_input\",\"label\":\"P1 meter input\"},{\"id\":\"water_pulse\",\"label\":\"Water pulse input\"}%s]}",
                    true ? R"json(,{"id":"expansion_input","label":"Expansion input"})json" : "");
           ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"firmware\",\"status\":\"pass\",\"detail\":\"WaterP1MeterKit firmware started\"}");
       - component.update: hdc1080_sensor
@@ -105,7 +115,13 @@ script:
             - lambda: |-
                 id(shs_test_failed) = true;
                 ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"humidity\",\"status\":\"fail\",\"detail\":\"No humidity measurement\"}");
-      - delay: 4s
+      - wait_until:
+          condition:
+            lambda: |-
+              return (id(shs_test_p1_input) && id(shs_test_water_pulse) &&
+                      id(shs_test_expansion_input)) ||
+                     uint32_t(millis() - id(shs_test_started_at)) >= 11000u;
+          timeout: 12s
       - lambda: |-
           ESP_LOGI("shs_test", R"json(SHS_TEST/1 {"type":"test","id":"p1_input","status":"%s","detail":"%s"})json",
                    id(shs_test_p1_input) ? "pass" : "skip",

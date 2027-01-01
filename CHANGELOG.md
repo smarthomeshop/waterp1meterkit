@@ -8,6 +8,12 @@ This changelog starts on 2026-04-14. Earlier firmware versions existed before th
 
 - Add customer-facing firmware notes here before merging a PR.
 
+## [WaterP1MeterKit V4 1.21] - 2027-01-01
+
+- Keeps Cloud registration response bodies and device identifiers out of the registration logs.
+- Gives the USB self-test at least 11 seconds to observe external inputs when activity is still missing, with an earlier finish when all inputs have been observed.
+- Disables the USB self-test with incompatible logger settings. With `baud_rate: 0` on Wi-Fi, remove inherited Improv Serial with `improv_serial: !remove` as required by ESPHome.
+
 ## [WaterP1MeterKit V4 1.20] - 2027-01-01
 
 - Includes the USB self-test in both the web installer and OTA firmware. The SmartHomeShop installer requests one test after flashing. You can run it again over USB without reinstalling. Normal restarts and OTA updates do not start a test.

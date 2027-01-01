@@ -6,6 +6,8 @@
 #include "esphome/components/uart/uart_component.h"
 #include "request_parser.h"
 
+// Custom logger settings can leave the console API out of the build.
+#ifdef USE_LOGGER_CONSOLE
 namespace esphome::shs_selftest {
 class SelfTestConsole : public Component, public uart::UARTComponent {
  public:
@@ -53,3 +55,4 @@ class SelfTestConsole : public Component, public uart::UARTComponent {
   size_t head_{0}, size_{0};
 };
 }  // namespace esphome::shs_selftest
+#endif  // USE_LOGGER_CONSOLE

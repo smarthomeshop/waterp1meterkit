@@ -1,7 +1,8 @@
 """One console reader for customer diagnostics and optional Improv Serial."""
+import logging
+
 import esphome.codegen as cg
 import esphome.config_validation as cv
-import esphome.final_validate as fv
 from esphome import automation
 from esphome.components import logger, uart
 from esphome.const import CONF_ID
@@ -18,23 +19,27 @@ CONFIG_SCHEMA = cv.Schema({
 }).extend(cv.COMPONENT_SCHEMA)
 
 
-def validate(config):
-    full = fv.full_config.get()
-    log = full["logger"]
-    if log["baud_rate"] != 115200 or log["hardware_uart"] not in (
-        "UART0", "USB_SERIAL_JTAG", "USB_CDC", "UART0_SWAP"
-    ):
-        raise cv.Invalid("Self-test requires a bidirectional 115200 baud USB console")
-    if log["level"] in ("NONE", "ERROR", "WARN"):
-        raise cv.Invalid("The user self-test requires INFO messages")
-    if "shs_test_serial" in full:
-        raise cv.Invalid("Only one console reader may be configured")
-
-
-FINAL_VALIDATE_SCHEMA = validate
+def console_available(config):
+    log = config["logger"]
+    unsupported = ("NONE", "ERROR", "WARN")
+    test_level = log.get("logs", {}).get("shs_test", log.get("initial_level", log["level"]))
+    return (
+        log["baud_rate"] == 115200
+        and log["hardware_uart"] == "UART0"
+        and log["tx_buffer_size"] >= 768
+        and log["level"] not in unsupported
+        and test_level not in unsupported
+        and "shs_test_serial" not in config
+    )
 
 
 async def to_code(config):
+    if not console_available(CORE.config):
+        logging.getLogger(__name__).warning(
+            "USB self-test disabled: use the USB bridge on UART0 at 115200 baud with INFO "
+            "or more detail, a TX buffer of at least 768 bytes, and no competing reader."
+        )
+        return
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
     logger.request_console(384)

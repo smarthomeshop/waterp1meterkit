@@ -96,3 +96,8 @@ For detailed instructions: https://smarthomeshop.io/quick-start-waterp1meterkit
 
 - Website: [waterp1meterkit.nl](https://waterp1meterkit.nl/en/)
 - Order: [smarthomeshop.io/en/order](https://smarthomeshop.io/en/order)
+
+
+### USB self-test in ESPHome Device Builder
+
+Use ESPHome 2026.12.3 or later for the USB self-test. Keep the USB bridge on UART0 at 115200 baud, INFO or more detailed logging for `shs_test`, and the default 768-byte TX buffer. Avoid verbose logs on shared consoles. The setup and test messages share the console with Improv Serial where applicable. If you disable the logger's serial output, use WARN or quieter logging, or select any interface other than UART0, the firmware can still build with the USB self-test disabled. For a global `initial_level: WARN`, set `logger.logs.shs_test: INFO` to keep the test available, with the compiled logger level at INFO or more detailed. With `logger.baud_rate: 0`, also remove Improv Serial from the inherited Wi-Fi configuration using `improv_serial: !remove`. ESPHome requires an active serial logger for the inherited Improv Serial setup. Keep the existing OTA and API settings when taking control.

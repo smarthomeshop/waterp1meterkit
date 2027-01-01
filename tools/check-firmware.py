@@ -14,8 +14,8 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-IMAGE = "ghcr.io/esphome/esphome:2026.7.3"
-CACHE = "water-kits-esphome-2026-7-3-platformio"
+IMAGE = "ghcr.io/esphome/esphome:2026.12.3"
+CACHE = "water-kits-esphome-2026-12-3-platformio"
 THREAD_DATASET = (
     "0e080000000000010000000300000f35060004001fffe002081122334455667788"
     "0708fd123456789abcde051000112233445566778899aabbccddeeff"
@@ -42,6 +42,12 @@ def configuration_files(root):
                   and ".esphome" not in p.parts)
 
 
+def selftest_component_files(root):
+    component = root / "components" / "shs_selftest"
+    return {path.relative_to(root) for path in component.iterdir()
+            if path.is_file() and path.suffix in {".py", ".h", ".cpp"}} if component.is_dir() else set()
+
+
 def stage_sources(root, stage):
     """Copy current YAML and tests, without reading developers' secrets."""
     sources = configuration_files(root)
@@ -59,6 +65,17 @@ def stage_sources(root, stage):
             "PASTE_YOUR_THREAD_DATASET_TLVS_HERE", THREAD_DATASET))
         # !secret is resolved beside the entrypoint, including nested tests.
         (target.parent / "secrets.yaml").write_text(SECRETS)
+    component_files = selftest_component_files(root)
+    for old in selftest_component_files(stage) - component_files:
+        (stage / old).unlink()
+    for relative in component_files:
+        target = stage / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(root / relative, target)
+    tool = Path("tools/check-firmware.py")
+    target = stage / tool
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(root / tool, target)
     test_sources = list((root / "tests").glob("*.py"))
     for old in (stage / "tests").glob("*.py"):
         if old.name not in {source.name for source in test_sources}:
