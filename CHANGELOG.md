@@ -8,6 +8,31 @@ This changelog starts on 2026-04-14. Earlier firmware versions existed before th
 
 - Add customer-facing firmware notes here before merging a PR.
 
+## [WaterP1MeterKit V4 1.22] - 2027-01-02
+
+- Choose **P1 Update Interval** in Home Assistant under Configuration. The default is 1 second. Choose 2, 5, 10 or 30 seconds to reduce updates for individual numeric P1 sensors. The device saves your choice across restarts.
+- The reader waits at least one second between requests. Slower meters keep their own reporting pace. Longer intervals can hide brief power peaks.
+- Cloud reporting and the existing gas reading safeguards keep working independently of this setting.
+- The separate Thread configuration keeps its five-second request interval.
+
+## [WaterP1MeterKit V3 1.22] - 2027-01-02
+
+- Choose **P1 Update Interval** in Home Assistant under Configuration. The default is 1 second. Choose 2, 5, 10 or 30 seconds to reduce updates for individual numeric P1 sensors. The device saves your choice across restarts.
+- The reader waits at least one second between requests. Slower meters keep their own reporting pace. Longer intervals can hide brief power peaks.
+- Cloud reporting and the existing gas reading safeguards keep working independently of this setting.
+
+## [WaterP1MeterKit V2 1.23] - 2027-01-02
+
+- Choose **P1 Update Interval** in Home Assistant under Configuration. The default is 1 second. Choose 2, 5, 10 or 30 seconds to reduce updates for individual numeric P1 sensors. The device saves your choice across restarts.
+- The reader waits at least one second between requests. Slower meters keep their own reporting pace. Longer intervals can hide brief power peaks.
+- Cloud reporting and the existing gas reading safeguards keep working independently of this setting.
+
+## [WaterP1MeterKit V1 1.22] - 2027-01-02
+
+- Choose **P1 Update Interval** in Home Assistant under Configuration. The default is 1 second. Choose 2, 5, 10 or 30 seconds to reduce updates for individual numeric P1 sensors. The device saves your choice across restarts.
+- The reader waits at least one second between requests. Slower meters keep their own reporting pace. Longer intervals can hide brief power peaks.
+- Cloud reporting and the existing gas reading safeguards keep working independently of this setting.
+
 ## [WaterP1MeterKit V4 1.21] - 2027-01-01
 
 - Keeps Cloud registration response bodies and device identifiers out of the registration logs.

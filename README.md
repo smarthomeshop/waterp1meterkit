@@ -292,3 +292,14 @@ Runtime-provisioned keys survive reboots and normal manufacturer OTA updates tha
 A key previously compiled into a custom YAML configuration is not automatically copied into runtime storage. Moving from a YAML key to manufacturer firmware requires a one-time provisioning/reconfiguration step; entering a key only in a Home Assistant connection form does not write it to the device. Keep using ESPHome Device Builder updates if that migration has not been completed.
 
 This setting controls the local native ESPHome API. SmartHomeShop Cloud uses its separate HTTP token authentication. See the [ESPHome API documentation](https://esphome.io/components/api/#configuration-variables).
+
+### P1 update interval
+
+The Wi-Fi and Ethernet profiles request DSMR telegrams at least one second apart.
+The meter determines how often it can respond. The Home Assistant **P1 Update
+Interval** setting defaults to 1 s and is restored after restart. At the default,
+valid readings pass through even with small timing variations. Longer settings
+limit publications per numeric sensor. The first reading is immediate and later
+publications use new samples, so brief peaks may be missed. Cloud still uses the
+latest validated readings at its existing upload cadence. The Thread profile
+keeps its 5 s request interval and has no interval selector.

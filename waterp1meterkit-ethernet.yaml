@@ -5,6 +5,7 @@ substitutions:
   default_network: "Ethernet (local)"
 
 packages:
+  p1_rate: !include packages/p1-rate.yaml
   base: !include waterp1meterkit-v1/base.yaml
 
 dashboard_import:

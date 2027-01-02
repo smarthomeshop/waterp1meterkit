@@ -20,6 +20,7 @@ substitutions:
   setup_default_firmware_option: ${default_network}
 
 packages:
+  p1_rate: !include ../packages/p1-rate.yaml
   usb_selftest: !include ../packages/usb-selftest.yaml
   base: !include base.yaml
   wifi: !include wifi.yaml

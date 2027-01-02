@@ -1,0 +1,19 @@
+select:
+  - platform: template
+    name: "P1 Update Interval"
+    id: p1_update_interval
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_option: "1 s"
+    options:
+      - "1 s"
+      - "2 s"
+      - "5 s"
+      - "10 s"
+      - "30 s"
+    on_value:
+      then:
+        - lambda: |-
+            constexpr uint32_t intervals[] = {1000, 2000, 5000, 10000, 30000};
+            wp1_rate::interval_ms = intervals[i];

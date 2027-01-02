@@ -21,6 +21,7 @@ substitutions:
   firmware_manifest_url: "https://smarthomeshop.github.io/waterp1meterkit/waterp1meterkit-v3-wifi-cloud-manifest.json"
 
 packages:
+  p1_rate: !include ../packages/p1-rate.yaml
   base: !include base.yaml
   wifi: !include wifi.yaml
   cloud: !include cloud.yaml

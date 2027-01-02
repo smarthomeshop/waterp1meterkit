@@ -384,13 +384,11 @@ script:
     mode: single
     then:
       - lambda: |-
-          if (id(dsmr_electricity_currently_delivered).has_state() && 
-              !isnan(id(dsmr_electricity_currently_delivered).state)) {
-            id(power_delivered_sum) += id(dsmr_electricity_currently_delivered).state;
+          if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_currently_delivered))) {
+            id(power_delivered_sum) += wp1_rate::latest(wp1_rate::Field::dsmr_electricity_currently_delivered);
           }
-          if (id(dsmr_electricity_currently_returned).has_state() && 
-              !isnan(id(dsmr_electricity_currently_returned).state)) {
-            id(power_returned_sum) += id(dsmr_electricity_currently_returned).state;
+          if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_currently_returned))) {
+            id(power_returned_sum) += wp1_rate::latest(wp1_rate::Field::dsmr_electricity_currently_returned);
           }
           id(power_sample_count)++;
           ESP_LOGV("cloud", "Power sample %d collected", id(power_sample_count));
@@ -436,37 +434,37 @@ script:
       - lambda: |-
           bool changed = false;
 
-          if (id(dsmr_electricity_delivered_1).has_state() && !isnan(id(dsmr_electricity_delivered_1).state)) {
-            if (abs(id(dsmr_electricity_delivered_1).state - id(prev_energy_t1)) > 0.001) {
-              id(prev_energy_t1) = id(dsmr_electricity_delivered_1).state;
+          if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_delivered_1))) {
+            if (abs(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_delivered_1) - id(prev_energy_t1)) > 0.001) {
+              id(prev_energy_t1) = wp1_rate::latest(wp1_rate::Field::dsmr_electricity_delivered_1);
               changed = true;
             }
           }
 
-          if (id(dsmr_electricity_delivered_2).has_state() && !isnan(id(dsmr_electricity_delivered_2).state)) {
-            if (abs(id(dsmr_electricity_delivered_2).state - id(prev_energy_t2)) > 0.001) {
-              id(prev_energy_t2) = id(dsmr_electricity_delivered_2).state;
+          if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_delivered_2))) {
+            if (abs(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_delivered_2) - id(prev_energy_t2)) > 0.001) {
+              id(prev_energy_t2) = wp1_rate::latest(wp1_rate::Field::dsmr_electricity_delivered_2);
               changed = true;
             }
           }
 
-          if (id(dsmr_electricity_returned_1).has_state() && !isnan(id(dsmr_electricity_returned_1).state)) {
-            if (abs(id(dsmr_electricity_returned_1).state - id(prev_energy_ret_t1)) > 0.001) {
-              id(prev_energy_ret_t1) = id(dsmr_electricity_returned_1).state;
+          if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_returned_1))) {
+            if (abs(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_returned_1) - id(prev_energy_ret_t1)) > 0.001) {
+              id(prev_energy_ret_t1) = wp1_rate::latest(wp1_rate::Field::dsmr_electricity_returned_1);
               changed = true;
             }
           }
 
-          if (id(dsmr_electricity_returned_2).has_state() && !isnan(id(dsmr_electricity_returned_2).state)) {
-            if (abs(id(dsmr_electricity_returned_2).state - id(prev_energy_ret_t2)) > 0.001) {
-              id(prev_energy_ret_t2) = id(dsmr_electricity_returned_2).state;
+          if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_returned_2))) {
+            if (abs(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_returned_2) - id(prev_energy_ret_t2)) > 0.001) {
+              id(prev_energy_ret_t2) = wp1_rate::latest(wp1_rate::Field::dsmr_electricity_returned_2);
               changed = true;
             }
           }
 
-          if (id(dsmr_extra_device_delivered).has_state() && !isnan(id(dsmr_extra_device_delivered).state)) {
-            if (abs(id(dsmr_extra_device_delivered).state - id(prev_gas)) > 0.001) {
-              id(prev_gas) = id(dsmr_extra_device_delivered).state;
+          if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_extra_device_delivered))) {
+            if (abs(wp1_rate::latest(wp1_rate::Field::dsmr_extra_device_delivered) - id(prev_gas)) > 0.001) {
+              id(prev_gas) = wp1_rate::latest(wp1_rate::Field::dsmr_extra_device_delivered);
               changed = true;
             }
           }
@@ -608,95 +606,95 @@ script:
               root["power_delivered_kw"] = id(avg_power_delivered);
               root["power_returned_kw"] = id(avg_power_returned);
               
-              if (id(dsmr_phase_voltage_l1).has_state() && !isnan(id(dsmr_phase_voltage_l1).state)) {
-                root["voltage_l1"] = id(dsmr_phase_voltage_l1).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_phase_voltage_l1))) {
+                root["voltage_l1"] = wp1_rate::latest(wp1_rate::Field::dsmr_phase_voltage_l1);
               }
-              if (id(dsmr_phase_voltage_l2).has_state() && !isnan(id(dsmr_phase_voltage_l2).state)) {
-                root["voltage_l2"] = id(dsmr_phase_voltage_l2).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_phase_voltage_l2))) {
+                root["voltage_l2"] = wp1_rate::latest(wp1_rate::Field::dsmr_phase_voltage_l2);
               }
-              if (id(dsmr_phase_voltage_l3).has_state() && !isnan(id(dsmr_phase_voltage_l3).state)) {
-                root["voltage_l3"] = id(dsmr_phase_voltage_l3).state;
-              }
-              
-              if (id(dsmr_phase_power_current_l1).has_state() && !isnan(id(dsmr_phase_power_current_l1).state)) {
-                root["current_l1"] = id(dsmr_phase_power_current_l1).state;
-              }
-              if (id(dsmr_phase_power_current_l2).has_state() && !isnan(id(dsmr_phase_power_current_l2).state)) {
-                root["current_l2"] = id(dsmr_phase_power_current_l2).state;
-              }
-              if (id(dsmr_phase_power_current_l3).has_state() && !isnan(id(dsmr_phase_power_current_l3).state)) {
-                root["current_l3"] = id(dsmr_phase_power_current_l3).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_phase_voltage_l3))) {
+                root["voltage_l3"] = wp1_rate::latest(wp1_rate::Field::dsmr_phase_voltage_l3);
               }
               
-              if (id(dsmr_phase_currently_delivered_l1).has_state() && !isnan(id(dsmr_phase_currently_delivered_l1).state)) {
-                root["power_delivered_l1_kw"] = id(dsmr_phase_currently_delivered_l1).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_phase_power_current_l1))) {
+                root["current_l1"] = wp1_rate::latest(wp1_rate::Field::dsmr_phase_power_current_l1);
               }
-              if (id(dsmr_phase_currently_delivered_l2).has_state() && !isnan(id(dsmr_phase_currently_delivered_l2).state)) {
-                root["power_delivered_l2_kw"] = id(dsmr_phase_currently_delivered_l2).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_phase_power_current_l2))) {
+                root["current_l2"] = wp1_rate::latest(wp1_rate::Field::dsmr_phase_power_current_l2);
               }
-              if (id(dsmr_phase_currently_delivered_l3).has_state() && !isnan(id(dsmr_phase_currently_delivered_l3).state)) {
-                root["power_delivered_l3_kw"] = id(dsmr_phase_currently_delivered_l3).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_phase_power_current_l3))) {
+                root["current_l3"] = wp1_rate::latest(wp1_rate::Field::dsmr_phase_power_current_l3);
               }
               
-              if (id(dsmr_phase_currently_returned_l1).has_state() && !isnan(id(dsmr_phase_currently_returned_l1).state)) {
-                root["power_returned_l1_kw"] = id(dsmr_phase_currently_returned_l1).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_phase_currently_delivered_l1))) {
+                root["power_delivered_l1_kw"] = wp1_rate::latest(wp1_rate::Field::dsmr_phase_currently_delivered_l1);
               }
-              if (id(dsmr_phase_currently_returned_l2).has_state() && !isnan(id(dsmr_phase_currently_returned_l2).state)) {
-                root["power_returned_l2_kw"] = id(dsmr_phase_currently_returned_l2).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_phase_currently_delivered_l2))) {
+                root["power_delivered_l2_kw"] = wp1_rate::latest(wp1_rate::Field::dsmr_phase_currently_delivered_l2);
               }
-              if (id(dsmr_phase_currently_returned_l3).has_state() && !isnan(id(dsmr_phase_currently_returned_l3).state)) {
-                root["power_returned_l3_kw"] = id(dsmr_phase_currently_returned_l3).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_phase_currently_delivered_l3))) {
+                root["power_delivered_l3_kw"] = wp1_rate::latest(wp1_rate::Field::dsmr_phase_currently_delivered_l3);
+              }
+              
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_phase_currently_returned_l1))) {
+                root["power_returned_l1_kw"] = wp1_rate::latest(wp1_rate::Field::dsmr_phase_currently_returned_l1);
+              }
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_phase_currently_returned_l2))) {
+                root["power_returned_l2_kw"] = wp1_rate::latest(wp1_rate::Field::dsmr_phase_currently_returned_l2);
+              }
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_phase_currently_returned_l3))) {
+                root["power_returned_l3_kw"] = wp1_rate::latest(wp1_rate::Field::dsmr_phase_currently_returned_l3);
               }
             }
 
             // === TOTALS DATA (delta-synced) ===
             if (id(pending_totals_data)) {
-              if (id(dsmr_electricity_delivered_1).has_state() && !isnan(id(dsmr_electricity_delivered_1).state)) {
-                root["energy_delivered_t1_kwh"] = id(dsmr_electricity_delivered_1).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_delivered_1))) {
+                root["energy_delivered_t1_kwh"] = wp1_rate::latest(wp1_rate::Field::dsmr_electricity_delivered_1);
               }
-              if (id(dsmr_electricity_delivered_2).has_state() && !isnan(id(dsmr_electricity_delivered_2).state)) {
-                root["energy_delivered_t2_kwh"] = id(dsmr_electricity_delivered_2).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_delivered_2))) {
+                root["energy_delivered_t2_kwh"] = wp1_rate::latest(wp1_rate::Field::dsmr_electricity_delivered_2);
               }
-              if (id(dsmr_electricity_returned_1).has_state() && !isnan(id(dsmr_electricity_returned_1).state)) {
-                root["energy_returned_t1_kwh"] = id(dsmr_electricity_returned_1).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_returned_1))) {
+                root["energy_returned_t1_kwh"] = wp1_rate::latest(wp1_rate::Field::dsmr_electricity_returned_1);
               }
-              if (id(dsmr_electricity_returned_2).has_state() && !isnan(id(dsmr_electricity_returned_2).state)) {
-                root["energy_returned_t2_kwh"] = id(dsmr_electricity_returned_2).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_returned_2))) {
+                root["energy_returned_t2_kwh"] = wp1_rate::latest(wp1_rate::Field::dsmr_electricity_returned_2);
               }
               
-              if (id(dsmr_extra_device_delivered).has_state() && !isnan(id(dsmr_extra_device_delivered).state)) {
-                root["gas_delivered_m3"] = id(dsmr_extra_device_delivered).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_extra_device_delivered))) {
+                root["gas_delivered_m3"] = wp1_rate::latest(wp1_rate::Field::dsmr_extra_device_delivered);
               }
               
               if (id(dsmr_electricity_tariff).has_state()) {
                 root["electricity_tariff"] = id(dsmr_electricity_tariff).state;
               }
               
-              if (id(dsmr_electricity_failures).has_state() && !isnan(id(dsmr_electricity_failures).state)) {
-                root["electricity_failures"] = (int)id(dsmr_electricity_failures).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_failures))) {
+                root["electricity_failures"] = (int)wp1_rate::latest(wp1_rate::Field::dsmr_electricity_failures);
               }
-              if (id(dsmr_electricity_long_failures).has_state() && !isnan(id(dsmr_electricity_long_failures).state)) {
-                root["electricity_long_failures"] = (int)id(dsmr_electricity_long_failures).state;
-              }
-              
-              if (id(dsmr_electricity_sags_l1).has_state() && !isnan(id(dsmr_electricity_sags_l1).state)) {
-                root["voltage_sags_l1"] = (int)id(dsmr_electricity_sags_l1).state;
-              }
-              if (id(dsmr_electricity_sags_l2).has_state() && !isnan(id(dsmr_electricity_sags_l2).state)) {
-                root["voltage_sags_l2"] = (int)id(dsmr_electricity_sags_l2).state;
-              }
-              if (id(dsmr_electricity_sags_l3).has_state() && !isnan(id(dsmr_electricity_sags_l3).state)) {
-                root["voltage_sags_l3"] = (int)id(dsmr_electricity_sags_l3).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_long_failures))) {
+                root["electricity_long_failures"] = (int)wp1_rate::latest(wp1_rate::Field::dsmr_electricity_long_failures);
               }
               
-              if (id(dsmr_electricity_swells_l1).has_state() && !isnan(id(dsmr_electricity_swells_l1).state)) {
-                root["voltage_swells_l1"] = (int)id(dsmr_electricity_swells_l1).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_sags_l1))) {
+                root["voltage_sags_l1"] = (int)wp1_rate::latest(wp1_rate::Field::dsmr_electricity_sags_l1);
               }
-              if (id(dsmr_electricity_swells_l2).has_state() && !isnan(id(dsmr_electricity_swells_l2).state)) {
-                root["voltage_swells_l2"] = (int)id(dsmr_electricity_swells_l2).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_sags_l2))) {
+                root["voltage_sags_l2"] = (int)wp1_rate::latest(wp1_rate::Field::dsmr_electricity_sags_l2);
               }
-              if (id(dsmr_electricity_swells_l3).has_state() && !isnan(id(dsmr_electricity_swells_l3).state)) {
-                root["voltage_swells_l3"] = (int)id(dsmr_electricity_swells_l3).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_sags_l3))) {
+                root["voltage_sags_l3"] = (int)wp1_rate::latest(wp1_rate::Field::dsmr_electricity_sags_l3);
+              }
+              
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_swells_l1))) {
+                root["voltage_swells_l1"] = (int)wp1_rate::latest(wp1_rate::Field::dsmr_electricity_swells_l1);
+              }
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_swells_l2))) {
+                root["voltage_swells_l2"] = (int)wp1_rate::latest(wp1_rate::Field::dsmr_electricity_swells_l2);
+              }
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_electricity_swells_l3))) {
+                root["voltage_swells_l3"] = (int)wp1_rate::latest(wp1_rate::Field::dsmr_electricity_swells_l3);
               }
               
               if (id(dsmr_identification).has_state()) {
@@ -709,25 +707,25 @@ script:
                 root["gas_equipment_id"] = id(dsmr_gas_equipment_id).state;
               }
               
-              if (id(dsmr_gas_delivered_be).has_state() && !isnan(id(dsmr_gas_delivered_be).state)) {
-                root["gas_delivered_be_m3"] = id(dsmr_gas_delivered_be).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_gas_delivered_be))) {
+                root["gas_delivered_be_m3"] = wp1_rate::latest(wp1_rate::Field::dsmr_gas_delivered_be);
               }
               
-              if (id(dsmr_active_energy_import_current_average_demand).has_state() && !isnan(id(dsmr_active_energy_import_current_average_demand).state)) {
-                root["current_average_demand_kw"] = id(dsmr_active_energy_import_current_average_demand).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_active_energy_import_current_average_demand))) {
+                root["current_average_demand_kw"] = wp1_rate::latest(wp1_rate::Field::dsmr_active_energy_import_current_average_demand);
               }
-              if (id(dsmr_active_energy_import_maximum_demand_running_month).has_state() && !isnan(id(dsmr_active_energy_import_maximum_demand_running_month).state)) {
-                root["max_demand_month_kw"] = id(dsmr_active_energy_import_maximum_demand_running_month).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_active_energy_import_maximum_demand_running_month))) {
+                root["max_demand_month_kw"] = wp1_rate::latest(wp1_rate::Field::dsmr_active_energy_import_maximum_demand_running_month);
               }
-              if (id(dsmr_active_energy_import_maximum_demand_last_13_months).has_state() && !isnan(id(dsmr_active_energy_import_maximum_demand_last_13_months).state)) {
-                root["max_demand_13_months_kw"] = id(dsmr_active_energy_import_maximum_demand_last_13_months).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_active_energy_import_maximum_demand_last_13_months))) {
+                root["max_demand_13_months_kw"] = wp1_rate::latest(wp1_rate::Field::dsmr_active_energy_import_maximum_demand_last_13_months);
               }
               
-              if (id(dsmr_energy_delivered_lux).has_state() && !isnan(id(dsmr_energy_delivered_lux).state)) {
-                root["energy_delivered_lux_kwh"] = id(dsmr_energy_delivered_lux).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_energy_delivered_lux))) {
+                root["energy_delivered_lux_kwh"] = wp1_rate::latest(wp1_rate::Field::dsmr_energy_delivered_lux);
               }
-              if (id(dsmr_energy_returned_lux).has_state() && !isnan(id(dsmr_energy_returned_lux).state)) {
-                root["energy_returned_lux_kwh"] = id(dsmr_energy_returned_lux).state;
+              if (std::isfinite(wp1_rate::latest(wp1_rate::Field::dsmr_energy_returned_lux))) {
+                root["energy_returned_lux_kwh"] = wp1_rate::latest(wp1_rate::Field::dsmr_energy_returned_lux);
               }
             }
 

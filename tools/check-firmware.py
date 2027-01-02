@@ -51,6 +51,11 @@ def selftest_component_files(root):
 def stage_sources(root, stage):
     """Copy current YAML and tests, without reading developers' secrets."""
     sources = configuration_files(root)
+    rate_header = Path("packages/p1-rate.h")
+    if (root / rate_header).is_file():
+        target = stage / rate_header
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(root / rate_header, target)
     expected = {source.relative_to(root) for source in sources}
     # Keep compiler caches, but never let deleted YAML hide a broken include.
     for old in configuration_files(stage):

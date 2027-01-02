@@ -8,6 +8,7 @@ substitutions:
   firmware_manifest_url: "https://smarthomeshop.github.io/waterp1meterkit/waterp1meterkit-v4-ethernet-manifest.json"
 
 packages:
+  p1_rate: !include ../packages/p1-rate.yaml
   usb_selftest: !include ../packages/usb-selftest.yaml
   base: !include base.yaml
   eth: !include eth.yaml
