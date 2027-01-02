@@ -1,6 +1,6 @@
 {
   "name": "WaterP1MeterKit V4 Ethernet Cloud",
-  "version": "1.21",
+  "version": "1.22",
   "home_assistant_domain": "esphome",
   "new_install_skip_erase": false,
   "builds": [
@@ -8,7 +8,7 @@
       "chipFamily": "ESP32-C6",
       "ota": {
         "path": "waterp1meterkit-v4-ethernet-cloud/waterp1meterkit-v4-esp32c6.ota.bin",
-        "md5": "9ba7773625329294afd71c759a3bd656"
+        "md5": "81d4ae36ffbf1b99e294f8662ecafa59"
       },
       "parts": [
         {
