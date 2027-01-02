@@ -1,0 +1,13 @@
+# Use this package when DSMR Reader forwarding is disabled.
+packages:
+  smartevse_core: !include smartevse-core.yaml
+
+text_sensor:
+  - platform: dsmr
+    telegram:
+      id: smartevse_raw_telegram
+      internal: true
+      on_value:
+        then:
+          - lambda: |-
+              shs_evse::receive(x.data(), x.size(), millis());

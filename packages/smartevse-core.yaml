@@ -1,0 +1,92 @@
+# Only for the optional, locally built SmartEVSE profile.
+esphome:
+  min_version: 2026.12.3
+  includes:
+    - shs_evse.h
+
+json:
+
+time:
+  - platform: homeassistant
+    id: shs_evse_clock
+    timezone: Europe/Amsterdam
+
+text:
+  - platform: template
+    name: "SmartEVSE IP"
+    id: shs_evse_ip
+    entity_category: config
+    mode: text
+    min_length: 0
+    max_length: 15
+    initial_value: ""
+    optimistic: true
+    restore_value: true
+
+select:
+  - platform: template
+    name: "SmartEVSE Phases"
+    id: shs_evse_phases
+    entity_category: config
+    options: ["Not set", "1 (L1)", "3 (L1, L2, L3)"]
+    initial_option: "Not set"
+    optimistic: true
+    restore_value: true
+
+switch:
+  - platform: template
+    name: "SmartEVSE Feed"
+    id: shs_evse_enabled
+    entity_category: config
+    restore_mode: RESTORE_DEFAULT_OFF
+    optimistic: true
+
+text_sensor:
+  - platform: template
+    name: "SmartEVSE Status"
+    id: shs_evse_status
+    entity_category: diagnostic
+    update_interval: never
+
+binary_sensor:
+  - platform: template
+    name: "SmartEVSE Data Valid"
+    id: shs_evse_valid
+    entity_category: diagnostic
+
+sensor:
+  - platform: template
+    name: "SmartEVSE Last Accepted"
+    id: shs_evse_age
+    entity_category: diagnostic
+    unit_of_measurement: s
+    device_class: duration
+    accuracy_decimals: 0
+    update_interval: never
+  - platform: template
+    name: "SmartEVSE Errors"
+    id: shs_evse_errors
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    update_interval: never
+
+interval:
+  - interval: 25ms
+    then:
+      - lambda: |-
+          const uint32_t now = millis();
+          auto &s = shs_evse::bridge;
+          const auto phases = id(shs_evse_phases).active_index().value_or(0);
+          s.tick(now, id(shs_evse_enabled).state, id(shs_evse_ip).state,
+                 phases == 1 ? 1 : phases == 2 ? 3 : 0);
+          if (!s.changed(now)) return;
+          if (!id(shs_evse_status).has_state() || id(shs_evse_status).state != s.status())
+            id(shs_evse_status).publish_state(s.status());
+          if (!id(shs_evse_valid).has_state() || id(shs_evse_valid).state != s.valid(now))
+            id(shs_evse_valid).publish_state(s.valid(now));
+          if (!id(shs_evse_errors).has_state() || id(shs_evse_errors).state != s.errors())
+            id(shs_evse_errors).publish_state(s.errors());
+          const float age = s.age(now);
+          const float old = id(shs_evse_age).state;
+          if (!id(shs_evse_age).has_state() || (age != old && !(std::isnan(age) && std::isnan(old))))
+            id(shs_evse_age).publish_state(age);

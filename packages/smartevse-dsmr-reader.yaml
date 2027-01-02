@@ -1,0 +1,19 @@
+# Include this instead of either standalone package when both features are wanted.
+packages:
+  smartevse_core: !include smartevse-core.yaml
+
+http_request:
+  timeout: 10s
+  follow_redirects: false
+
+text_sensor:
+  - platform: dsmr
+    telegram:
+      id: dsmr_reader_raw_telegram
+      name: "DSMR Reader Raw Telegram"
+      internal: true
+      on_value:
+        - then:
+            - lambda: |-
+                shs_evse::receive(x.data(), x.size(), millis());
+        - then: !include dsmr-reader-forward.yaml
